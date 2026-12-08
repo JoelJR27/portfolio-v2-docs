@@ -1,0 +1,4 @@
+Table User{
+uuid id
+string name
+}
