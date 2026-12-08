@@ -1,4 +1,94 @@
-Table User{
-uuid id
-string name
+// Portfólio v2 - modelagem revisada
+
+Enum image_source {
+  EXTERNAL
+  UPLOAD
 }
+
+Table users {
+  id uuid [pk]
+  email text [unique, not null]
+  password_hash text [not null]
+}
+
+Table sessions {
+  id uuid [pk]
+  user_id uuid [not null]
+  token_hash text [unique, not null, note: "SHA-256 de um token aleatório. O token puro fica só no cookie."]
+  ip_address text
+  user_agent text
+  browser text
+  os text
+  device_type text
+  last_active_at timestamptz [not null, default: `now()`]
+  created_at timestamptz [not null, default: `now()`]
+  expires_at timestamptz [not null]
+  revoked_at timestamptz
+
+  indexes {
+    user_id
+  }
+}
+
+Table experiences {
+  id uuid [pk]
+  title text [not null]
+  description "text[]" [not null, note: "Ao menos 1 item."]
+  position int [not null, note: "Ordem de exibição."]
+  started_at date [not null]
+  finished_at date [note: "null = experiência em andamento. Se preenchido, >= started_at."]
+}
+
+Table projects {
+  id uuid [pk]
+  name text [not null]
+  slug text [unique, not null, note: "Palavras separadas por hífens."]
+  description text [not null]
+  live_link text [not null, note: "Link do projeto no ar."]
+  github_link text [note: "Pode ser nulo, como em freelas."]
+  position int [not null, note: "Ordem de exibição."]
+}
+
+Table technologies {
+  id uuid [pk]
+  name text [not null]
+  slug text [unique, not null]
+  position int [not null, note: "Ordem de exibição."]
+  logo_image_id uuid [unique, not null]
+}
+
+Table images {
+  id uuid [pk]
+  source image_source [not null]
+  external_url text [note: "Obrigatório se source = EXTERNAL; senão nulo."]
+  storage_key text [unique, note: "Obrigatório se source = UPLOAD; senão nulo."]
+  alt text [not null, note: "Texto alternativo (acessibilidade)."]
+  width int
+  height int
+}
+
+Table project_images {
+  project_id uuid [not null]
+  image_id uuid [unique, not null]
+  position int [not null, note: "Ordem no carrossel."]
+
+  indexes {
+    (project_id, image_id) [pk]
+  }
+}
+
+Table project_technologies {
+  project_id uuid [not null]
+  technology_id uuid [not null]
+
+  indexes {
+    (project_id, technology_id) [pk]
+  }
+}
+
+Ref: sessions.user_id > users.id [delete: cascade]
+Ref: technologies.logo_image_id - images.id [delete: restrict]
+Ref: project_images.project_id > projects.id [delete: cascade]
+Ref: project_images.image_id - images.id [delete: cascade]
+Ref: project_technologies.project_id > projects.id [delete: cascade]
+Ref: project_technologies.technology_id > technologies.id [delete: restrict]
