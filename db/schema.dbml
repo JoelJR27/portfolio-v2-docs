@@ -34,7 +34,7 @@ Table experiences {
   id uuid [pk]
   title text [not null]
   description "text[]" [not null, note: "Ao menos 1 item."]
-  position int [not null, note: "Ordem de exibição."]
+  position int [unique, not null, note: "Ordem de exibição."]
   started_at date [not null]
   finished_at date [note: "null = experiência em andamento. Se preenchido, >= started_at."]
 }
@@ -46,14 +46,14 @@ Table projects {
   description text [not null]
   live_link text [not null, note: "Link do projeto no ar."]
   github_link text [note: "Pode ser nulo, como em freelas."]
-  position int [not null, note: "Ordem de exibição."]
+  position int [unique, not null, note: "Ordem de exibição."]
 }
 
 Table technologies {
   id uuid [pk]
   name text [not null]
   slug text [unique, not null]
-  position int [not null, note: "Ordem de exibição."]
+  position int [unique, not null, note: "Ordem de exibição."]
   logo_image_id uuid [unique, not null]
 }
 
@@ -74,6 +74,7 @@ Table project_images {
 
   indexes {
     (project_id, image_id) [pk]
+    (project_id, position) [unique]
   }
 }
 
