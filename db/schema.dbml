@@ -87,6 +87,14 @@ Table project_technologies {
   }
 }
 
+Table pending_file_deletions {
+  id uuid [pk]
+  storage_key text [unique, not null, note: "Arquivo que ainda precisa ser apagado."]
+  attempts int [not null, default: 0]
+  last_error text
+  created_at timestamptz [not null, default: `now()`]
+}
+
 Ref: sessions.user_id > users.id [delete: cascade]
 Ref: technologies.logo_image_id - images.id [delete: restrict]
 Ref: project_images.project_id > projects.id [delete: cascade]
